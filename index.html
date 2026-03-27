@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#1a1a2e">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="SecureTrack">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icons/icon-192.svg">
+    <title>SecureTrack</title>
+    <link rel="stylesheet" href="app.css">
+</head>
+<body>
+    <div id="app">
+        <!-- First Time Setup -->
+        <div id="screen-setup" class="screen hidden">
+            <div class="screen-content">
+                <div class="logo">🛡️</div>
+                <h1>SecureTrack</h1>
+                <p class="subtitle">First Time Setup</p>
+                <p class="info-text">Create an admin account to get started.</p>
+                <form id="form-setup" autocomplete="off">
+                    <div class="input-group">
+                        <label for="setup-username">Admin Username</label>
+                        <input type="text" id="setup-username" required minlength="3" placeholder="Enter admin username">
+                    </div>
+                    <div class="input-group">
+                        <label for="setup-password">Admin Password</label>
+                        <input type="password" id="setup-password" required minlength="6" placeholder="Min 6 characters">
+                    </div>
+                    <div class="input-group">
+                        <label for="setup-password-confirm">Confirm Password</label>
+                        <input type="password" id="setup-password-confirm" required minlength="6" placeholder="Confirm password">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Create Admin Account</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Login Screen (Employee) -->
+        <div id="screen-login" class="screen hidden">
+            <div class="screen-content">
+                <div class="logo" id="login-logo" style="cursor:pointer">🛡️</div>
+                <h1>SecureTrack</h1>
+                <p class="subtitle">Employee Login</p>
+                <form id="form-login" autocomplete="off">
+                    <div class="input-group">
+                        <label for="login-id">Employee ID</label>
+                        <input type="text" id="login-id" required placeholder="Enter your ID">
+                    </div>
+                    <div class="input-group">
+                        <label for="login-password">Password</label>
+                        <input type="password" id="login-password" required placeholder="Enter password">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Log In</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Admin Login Screen (after master PIN) -->
+        <div id="screen-admin-login" class="screen hidden">
+            <div class="screen-content">
+                <div class="logo">🛡️</div>
+                <h1>SecureTrack</h1>
+                <p class="subtitle">Admin Login</p>
+                <form id="form-admin-login" autocomplete="off">
+                    <div class="input-group">
+                        <label for="admin-login-id">Admin Username</label>
+                        <input type="text" id="admin-login-id" required placeholder="Enter admin username">
+                    </div>
+                    <div class="input-group">
+                        <label for="admin-login-password">Admin Password</label>
+                        <input type="password" id="admin-login-password" required placeholder="Enter admin password">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Admin Log In</button>
+                </form>
+                <button id="btn-admin-back" class="btn btn-secondary" style="margin-top:12px">Back to Employee Login</button>
+            </div>
+        </div>
+
+        <!-- Employee Dashboard -->
+        <div id="screen-dashboard" class="screen hidden">
+            <div class="topbar">
+                <span id="dash-user" class="topbar-user"></span>
+                <span id="dash-clock" class="topbar-clock"></span>
+            </div>
+            <div class="screen-content dashboard-content">
+                <div id="shift-status" class="shift-badge">Shift Active</div>
+                <div id="scan-count" class="scan-counter">
+                    <span id="scan-number">0</span>
+                    <span class="scan-label">Scans</span>
+                </div>
+                <button id="btn-scan" class="btn btn-scan">📷 Scan Checkpoint</button>
+                <div id="scan-log-preview" class="log-preview">
+                    <h3>Recent Scans</h3>
+                    <ul id="scan-list"></ul>
+                </div>
+                <button id="btn-end-shift" class="btn btn-danger">End Shift & Log Out</button>
+            </div>
+        </div>
+
+        <!-- QR Scanner -->
+        <div id="screen-scanner" class="screen hidden">
+            <div class="topbar">
+                <button id="btn-back-scan" class="topbar-back">← Back</button>
+                <span>Scan Checkpoint</span>
+            </div>
+            <div class="scanner-container">
+                <div id="qr-reader"></div>
+                <p id="scanner-status" class="scanner-status">Point camera at checkpoint QR code</p>
+            </div>
+        </div>
+
+        <!-- Admin Panel -->
+        <div id="screen-admin" class="screen hidden">
+            <div class="topbar">
+                <span class="topbar-user">Admin Panel</span>
+                <button id="btn-admin-logout" class="topbar-action">Log Out</button>
+            </div>
+            <div class="screen-content">
+                <div class="admin-tabs">
+                    <button class="tab-btn active" data-tab="employees">Employees</button>
+                    <button class="tab-btn" data-tab="checkpoints">Checkpoints</button>
+                    <button class="tab-btn" data-tab="settings">Settings</button>
+                </div>
+
+                <!-- Employees Tab -->
+                <div id="tab-employees" class="tab-content active">
+                    <h3>Employee Accounts</h3>
+                    <div id="employee-list" class="item-list"></div>
+                    <form id="form-add-employee" class="add-form" autocomplete="off">
+                        <h4>Add Employee</h4>
+                        <div class="input-group">
+                            <label for="emp-name">Full Name</label>
+                            <input type="text" id="emp-name" required placeholder="John Smith">
+                        </div>
+                        <div class="input-group">
+                            <label for="emp-id">Employee ID</label>
+                            <input type="text" id="emp-id" required placeholder="EMP001">
+                        </div>
+                        <div class="input-group">
+                            <label for="emp-password">Password</label>
+                            <input type="password" id="emp-password" required minlength="4" placeholder="Min 4 characters">
+                        </div>
+                        <button type="submit" class="btn btn-primary">Add Employee</button>
+                    </form>
+                </div>
+
+                <!-- Checkpoints Tab -->
+                <div id="tab-checkpoints" class="tab-content hidden">
+                    <h3>Checkpoints</h3>
+                    <p class="info-text">Stand at each checkpoint location and tap "Add" to save its GPS position.</p>
+                    <div id="checkpoint-list" class="item-list"></div>
+                    <form id="form-add-checkpoint" class="add-form" autocomplete="off">
+                        <h4>Add Checkpoint</h4>
+                        <div class="input-group">
+                            <label for="cp-name">Checkpoint Name</label>
+                            <input type="text" id="cp-name" required placeholder="North Gate">
+                        </div>
+                        <div class="input-group">
+                            <label for="cp-id">Checkpoint ID</label>
+                            <input type="text" id="cp-id" required placeholder="CP001">
+                        </div>
+                        <div class="input-group">
+                            <label for="cp-radius">Geofence Radius (meters)</label>
+                            <input type="number" id="cp-radius" value="50" min="10" max="500">
+                        </div>
+                        <div class="gps-capture">
+                            <button type="button" id="btn-capture-gps" class="btn btn-secondary">📍 Capture Current GPS</button>
+                            <span id="gps-status">No location captured</span>
+                        </div>
+                        <input type="hidden" id="cp-lat">
+                        <input type="hidden" id="cp-lng">
+                        <button type="submit" class="btn btn-primary">Add Checkpoint</button>
+                    </form>
+                </div>
+
+                <!-- Settings Tab -->
+                <div id="tab-settings" class="tab-content hidden">
+                    <h3>Settings</h3>
+                    <div class="input-group">
+                        <label for="settings-email">Report Email</label>
+                        <input type="email" id="settings-email" value="myersgrouponline@gmail.com" placeholder="Email for shift reports">
+                    </div>
+                    <div class="input-group">
+                        <label for="settings-company">Company Name</label>
+                        <input type="text" id="settings-company" placeholder="Your Security Company">
+                    </div>
+                    <button id="btn-save-settings" class="btn btn-primary">Save Settings</button>
+                    <hr>
+                    <h4>EmailJS Configuration</h4>
+                    <p class="info-text">Required for email reports. See setup instructions.</p>
+                    <div class="input-group">
+                        <label for="settings-ejs-pubkey">EmailJS Public Key</label>
+                        <input type="text" id="settings-ejs-pubkey" placeholder="Your EmailJS public key">
+                    </div>
+                    <div class="input-group">
+                        <label for="settings-ejs-service">EmailJS Service ID</label>
+                        <input type="text" id="settings-ejs-service" placeholder="service_xxxxxxx">
+                    </div>
+                    <div class="input-group">
+                        <label for="settings-ejs-template">EmailJS Template ID</label>
+                        <input type="text" id="settings-ejs-template" placeholder="template_xxxxxxx">
+                    </div>
+                    <button id="btn-save-emailjs" class="btn btn-secondary">Save EmailJS Config</button>
+                    <hr>
+                    <h4>Generate QR Codes</h4>
+                    <p class="info-text">Print these and place at each checkpoint location.</p>
+                    <button id="btn-generate-qr" class="btn btn-secondary">Generate All QR Codes</button>
+                    <div id="qr-output" class="qr-output"></div>
+                    <hr>
+                    <h4>Data Management</h4>
+                    <button id="btn-export-data" class="btn btn-secondary">Export All Data</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- End Shift Confirmation -->
+        <div id="modal-endshift" class="modal hidden">
+            <div class="modal-content">
+                <h3>End Shift?</h3>
+                <p>This will log you out and send your shift report.</p>
+                <div id="shift-summary"></div>
+                <div class="modal-actions">
+                    <button id="btn-confirm-end" class="btn btn-danger">Confirm & Send Report</button>
+                    <button id="btn-cancel-end" class="btn btn-secondary">Cancel</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Notifications -->
+        <div id="toast" class="toast hidden"></div>
+    </div>
+
+    <!-- QR Scanner Library -->
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <!-- EmailJS SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <!-- QR Code Generator (for admin) -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <!-- App -->
+    <script src="app.js"></script>
+    <!-- Service Worker Registration -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js').catch(() => {});
+        }
+    </script>
+</body>
+</html>
